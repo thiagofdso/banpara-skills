@@ -5,46 +5,72 @@ version: 1.0.1
 language: pt-BR
 ---
 
+
 ## Objetivo da skill
-Fornecer contexto estruturado sobre os projetos em andamento
+
+Fornecer contexto estruturado sobre o portfólio de projetos, contemplando objetivos, situação atual, entregas realizadas, decisões arquiteturais, dependências, riscos e próximas atividades.
+
+## Situação consolidada dos projetos
+
+Data de referência: 26/11/2026.
+
+| Projeto | Status | Situação atual |
+|---|---|---|
+| Octopus | Arquivado | Versionamento substituído pelo uso de projetos SSDT. Funcionalidade de auditoria em avaliação. |
+| Versionamento e Automação de Mudanças de Banco de Dados | Em execução | Fase 3 - Implementação técnica. Integração com cofre de senhas e definição da estratégia de rotação de credenciais. |
 
 ## Projeto 01 Octopus
 
-Esse projeto visa implementar um sistema que versiona objetos de banco de dados do SQL Server através de um servidor Gitlab.
+### Objetivo original
 
-O sistema é reativo, ele realiza o baseline dos objetos, gerando todos scripts DDL de criação dos objetos e versionando e de forma incremental através de uma tabela alimentada a partir de uma trigger que detecta todas as alterações de DDL.
+Implementar uma solução de versionamento reativo de objetos de banco de dados SQL Server, utilizando o GitLab como repositório, com mecanismos de baseline e processamento incremental de alterações DDL.
+
+### Status atual
+
+ARQUIVADO.
+
+Foram criadas as bases de dados, os usuários e a integração com o cofre de senhas necessários à implantação em produção, restando a implantação do sistema.
+
+O projeto foi arquivado em razão da evolução do projeto de Versionamento e Automação de Mudanças de Banco de Dados, que passou a utilizar projetos SQL Server Data Tools (SSDT) para versionar os objetos de banco de dados.
+
+A manutenção da funcionalidade de auditoria de alterações DDL do Octopus encontra-se em avaliação, considerando sua capacidade de registrar alterações realizadas diretamente nos bancos de dados.
 
 ### Detalhamento do projeto
 
-https://raw.githubusercontent.com/thiagofdso/banpara-skills/refs/heads/main/projeto-octopus/SKILL.md
+[Projeto Octopus](../projeto-octopus/SKILL.md)
 
-## Projeto 02 Automação em mudanças de banco de dados
+## Projeto 02 Versionamento e Automação de Mudanças de Banco de Dados
 
-Esse projeto visa implementar o versionamento e automatização de mudanças de banco de dados.
+### Objetivo
 
+Implementar o versionamento e a automatização de mudanças de banco de dados, garantindo padronização, rastreabilidade, replicabilidade e integração com os processos de gestão de mudanças.
 
-## GEMUD-PO-T005_02 - Versionamento de banco de dados
+### Status atual
 
-Esse é o registro de auditoria que levou a criação dos projetos Octopus, de versionamento e automação de mudanças de banco de dados.
+EM EXECUÇÃO - FASE 3: IMPLEMENTAÇÃO TÉCNICA.
 
-Ele aponta o seguinte:
-```
-No que diz respeito à rastreabilidade de informações, foram identificadas as fragilidades:
-2) Inexistência de controle de versão no processo de implantação/alteração de objetos de banco de dados.
+Foi desenvolvida uma esteira de automação para criação de projetos SSDT a partir da estrutura de bancos de dados existentes em produção, incluindo a criação de repositório GitLab, Jenkinsfile e geração da versão inicial 1.0.0.
 
-Base normativa: 
-	ISO 20000-2:2021 item 8.5.3
-	Processo BAI07 COBIT 5
-	Política de TI e MNP de Mudança
+A esteira de build realiza validações automatizadas durante os merge requests, verificando a aderência aos padrões de nomenclatura e a existência de comentários nos objetos de banco de dados.
 
-Evoluir processo de implantação/alteração de objetos de banco de dados relacionais​
-a) Estudar o processo vigente, levantando os pontos de fragilidade;​ (31/07/2026​)
-b) Avaliar e prospectar técnicas e tecnologias relevantes para garantir o controle de alterações;​ (31/12/2026)​
-c) Construir/desenvolver/adquirir e implantar solução que suportará o processo;​ (30/07/2027​)
-d) Desenhar e formalizar a evolução do processo. (28/05/2027)
-```
+### Atividade atual
 
+Integração da implantação de artefatos DACPAC, utilizando SqlPackage, com o cofre de senhas corporativo.
 
-## CL01.01-SUGOT25 - Implementar automatização de mudanças de banco de dados
+### Impedimento atual
 
-Essa é a ação do Plano Diretor de TI (PDTI) com o objetivo de controlar as mudanças em bases de dados, documentando/versionando as alterações, automatizando as execuções e garantindo a replicabilidade.
+A equipe de segurança estabeleceu a rotação de senhas como requisito.
+
+Em simulação realizada, foi identificado que a rotação de senha durante a execução da implantação interrompe o processo.
+
+Foi proposta a realização da rotação de senha via API ao final de cada implantação.
+
+Aguardando análise e posicionamento da equipe de segurança.
+
+### Próxima atividade
+
+Validar a viabilidade técnica e de segurança da rotação de credenciais via API e, após aprovação, implementar e testar a integração na esteira de implantação.
+
+### Detalhamento do projeto
+
+[Versionamento e Automação de Mudanças de Banco de Dados](../projeto-implantacao-banco/SKILL.md)
