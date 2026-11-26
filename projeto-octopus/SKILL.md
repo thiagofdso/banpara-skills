@@ -268,3 +268,49 @@ Está pendente a implantação.
 ### Plano de Implantação
 
 https://raw.githubusercontent.com/thiagofdso/banpara-skills/refs/heads/main/projeto-octopus/plano-implantacao.md
+
+
+## Situação atual do projeto
+
+- Data de referência: 26/11/2026.
+- Status: ARQUIVADO.
+- Motivo: Substituição da funcionalidade de versionamento pela solução SSDT adotada no projeto de Versionamento e Automação de Mudanças de Banco de Dados.
+- Implantação em produção: Não realizada.
+- Possibilidade de reaproveitamento: Funcionalidade de auditoria de alterações DDL, em avaliação.
+
+### Entregas realizadas
+
+- Desenvolvimento da solução Octopus.
+- Implantação da solução em ambiente de desenvolvimento.
+- Criação das bases de dados necessárias à implantação em produção.
+- Criação dos usuários de banco de dados.
+- Integração das credenciais com o cofre de senhas.
+
+### Motivo do arquivamento
+
+O projeto Octopus foi concebido para atender à necessidade de versionamento de objetos de banco de dados SQL Server, utilizando uma abordagem reativa baseada na captura de alterações DDL.
+
+Com a evolução do projeto de Versionamento e Automação de Mudanças de Banco de Dados, foi adotada uma abordagem baseada em projetos SSDT, que permite representar a estrutura dos objetos de banco de dados em arquivos versionados no GitLab.
+
+Essa abordagem tornou redundante a funcionalidade de versionamento de objetos do Octopus.
+
+Dessa forma, a implantação do sistema Octopus em produção foi suspensa e o projeto arquivado.
+
+### Avaliação de reaproveitamento da auditoria
+
+Embora o versionamento dos objetos seja atendido pela solução SSDT, permanece em avaliação a utilização da funcionalidade de auditoria de alterações DDL do Octopus.
+
+Essa funcionalidade poderá complementar os controles de versionamento e implantação, permitindo identificar alterações realizadas diretamente nos bancos de dados, inclusive fora do fluxo automatizado de mudanças.
+
+A decisão sobre o reaproveitamento ainda não foi tomada.
+
+Caso seja aprovada, deverá ser definido um novo escopo contemplando exclusivamente as funcionalidades necessárias à auditoria.
+
+### Projeto relacionado
+
+[Versionamento e Automação de Mudanças de Banco de Dados](../projeto-implantacao-banco/SKILL.md)
+
+### Preservação da documentação
+
+As seções seguintes descrevem a arquitetura original do Octopus e devem ser consideradas referências técnicas e históricas, não representando um planejamento ativo de implantação.
+
