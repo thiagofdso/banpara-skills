@@ -1,7 +1,7 @@
 ---
 name: projeto-implantacao-banco
 description: Detalhamento do projeto Versionamento e Automação de mudanças de banco de dados
-version: 1.0.1
+version: 1.0.2
 language: pt-BR
 ---
 
@@ -301,55 +301,168 @@ https://raw.githubusercontent.com/thiagofdso/banpara-skills/refs/heads/main/proj
 
 Fiz uma pesquisa em sites de contratos do governopara fazer a	Análise financeira, Análise de custo de licenciamento e Análise de custo de suporte, mas não encontrei nenhum contrato, então vou considerar os preços de mercado leantados no relatório da prova de conceito.
 
-### Em execução
 
-Vou fazer o Go-live (2.5.8) usando o SQL Server Data Tools, para decidir automatizar a criação de projetos de banco de dados com repositório no gitlab e job no jenkins, gerando de forma automática a versão inicial 1.0.0 com a estrutura atual do banco de dados em produção, gravando o artefato no nexus e registrando tag no gitlab. A automação vai ser feita através de um job no jenkins onde o usuário entra com o nome do produto que remete diretamente a um grupo no gitlab onde vai ser criado o repositório e a um organization folder no jenkins com os multibranch pipelines para cada repositório do grupo, o servidor de banco de dados e o nome do banco de dados que vai ser o nome do repositório a ser criado. O job vai 1. usar o sqlpackage para extrair os objetos de banco de dados do servidor 2. criar um projeto dotnet com template Microsoft.Build.Sql.Templates 3. atualizar metadados do arquivo de projeto sqlproj 4. criar o Jenkinsfile para contruir o projeto 5. criar o repositório no gitlab e enviar arquivos 6. executar o scaner no organization folder do jenkins 7. executar primeiro build e gerar a primeira versão do banco de dados. No piloto vai ser decidido junto com a SUSIS/GERIN um banco de dados para rodar esse processo e depois gerar uma versão para implantação, após gerada a primeira versão a ideia é fazer a implantação manual junto com os DBAs e nas próximas automatizar.
+### Resultado da prospecção tecnológica
 
-Bloco 1: Arquitetura e Fluxo Lógico (Manhã)
-[ ] Mapear parâmetros de entrada e fluxo de automação
+A solução SQL Server Data Tools (SSDT) foi adotada para o versionamento e automatização das mudanças de banco de dados SQL Server.
 
-Estimativa de tempo: 1h 30 min
-Contexto do Projeto: Definir exatamente como a automação vai receber os inputs (Grupo do GitLab, Cluster, Banco de Dados) e desenhar o diagrama de sequência das chamadas (Extração -> Criação de Arquivos -> API GitLab -> API Jenkins).
+### Entregas realizadas
+
+#### Esteira de criação de projetos SSDT
+
+Foi desenvolvida uma esteira automatizada para criação de projetos de banco de dados a partir da estrutura existente em produção.
+
+A esteira contempla as seguintes etapas:
+
+1. Identificação do banco de dados de origem.
+2. Extração dos objetos de banco de dados utilizando SqlPackage.
+3. Criação do projeto SSDT.
+4. Geração do Jenkinsfile.
+5. Criação do projeto no GitLab.
+6. Envio dos arquivos gerados para o repositório.
+7. Execução da esteira de build no Jenkins.
+8. Geração da versão inicial 1.0.0 do projeto de banco de dados.
+
+#### Esteira de build e validação de qualidade
+
+Foi desenvolvida uma esteira de build para os projetos SSDT, contemplando validações automatizadas durante os merge requests.
+
+As validações atualmente implementadas contemplam:
+
+- Adequação dos nomes dos objetos aos padrões de nomenclatura de banco de dados.
+- Verificação da existência de comentários nos objetos de banco de dados.
+
+Essas validações incorporam controles de qualidade ao fluxo de desenvolvimento, permitindo identificar inconformidades antes da integração das alterações ao repositório.
+
+### Resultados alcançados
+
+- Versionamento da estrutura dos objetos de banco de dados utilizando Git.
+- Automatização da criação de projetos SSDT.
+- Geração automatizada da versão inicial dos projetos.
+- Incorporação de validações de qualidade ao processo de build.
+- Padronização da estrutura dos projetos de banco de dados.
+
+### Decisão arquitetural relacionada ao Octopus
+
+A adoção dos projetos SSDT tornou redundante a funcionalidade de versionamento reativo de objetos de banco de dados originalmente prevista no projeto Octopus.
+
+Em razão dessa sobreposição de funcionalidades, o projeto Octopus foi arquivado.
+
+Permanece em avaliação a possibilidade de aproveitamento da funcionalidade de auditoria de alterações DDL do Octopus, para identificação e rastreabilidade de alterações realizadas diretamente nos bancos de dados.
+
+### Situação da fase 2
+
+As atividades de prospecção tecnológica e as entregas descritas foram realizadas.
+
+O projeto avançou para a Fase 3 - Implementação técnica.
+
+A formalização do encerramento da fase e o aceite das evidências devem ser confirmados no acompanhamento do projeto.
 
 
-[ ] Especificar o processo de extração de schema (Engenharia Reversa)
 
-Estimativa de tempo: 1h 30 min
-Contexto do Projeto: Definir quais ferramentas de linha de comando serão usadas (ex: SqlPackage.exe com a ação Extract ou dotnet msbuild) para conectar na base de desenvolvimento e gerar os arquivos .sql e o .sqlproj inicial.
+## Fase 3 - Implementação técnica
 
+### Status
 
-Bloco 2: Templates e Integrações (Início da Tarde)
-[ ] Estruturar o template do Projeto .NET e Jenkinsfile
+Em execução.
 
-Estimativa de tempo: 2h
-Contexto do Projeto: Criar o esqueleto padrão do arquivo .sqlproj que a automação vai gerar. Em seguida, escrever o template do Jenkinsfile contendo os estágios essenciais: Checkout, Build (geração do artefato .dacpac) e publicação do artefato.
+### Objetivo
 
+Implementar o processo de implantação automatizada dos artefatos de banco de dados gerados pelos projetos SSDT, utilizando SqlPackage e observando os requisitos de segurança, gestão de mudanças e rastreabilidade.
 
-[ ] Mapear chamadas de API do GitLab e Jenkins
+### Atividade em andamento
 
-Estimativa de tempo: 1h 30 min
-Contexto do Projeto: Levantar os endpoints exatos da API do GitLab para criar o repositório no grupo correto e fazer o commit/push inicial dos arquivos gerados. Definir como o Jenkins será acionado para escanear o novo repositório (ex: webhook ou Job DSL/Organization Folder).
+Integração da esteira de implantação de banco de dados com o cofre de senhas corporativo.
 
+A implantação dos artefatos DACPAC deve utilizar credenciais de banco de dados obtidas de forma segura por meio da integração com o cofre de senhas.
 
-Bloco 3: Validação e Critérios de Sucesso (Fim da Tarde)
-[ ] Definir roteiro de testes na base de desenvolvimento
+### Requisito de segurança
 
-Estimativa de tempo: 1h
-Contexto do Projeto: Estabelecer o passo a passo para validar o piloto (ex: rodar a automação, verificar se o repo foi criado corretamente, checar se o Jenkins disparou o build e se o .dacpac foi gerado sem erros de compilação).
+A equipe de segurança estabeleceu como requisito a utilização de rotação de senhas para as credenciais utilizadas na implantação de banco de dados.
 
+### Problema identificado
 
-[ ] Consolidar o Plano do Piloto (Documentação)
+Durante uma simulação de implantação utilizando SqlPackage, foi realizada a rotação da senha da credencial utilizada no processo.
 
-Estimativa de tempo: 30 min
-Contexto do Projeto: Juntar todos os artefatos gerados hoje em um documento único ou card/issue para guiar a implementação técnica nos próximos dias.
+Foi constatado que a rotação da senha durante a implantação interrompe a execução do processo.
 
+Esse comportamento representa um risco para a confiabilidade da implantação automatizada, podendo resultar em falhas, necessidade de reprocessamento e inconsistências, dependendo do estado da execução no momento da interrupção.
 
-🚧 Possíveis Bloqueios e Mitigações
-Permissões de API e Acesso: Você pode esbarrar na falta de tokens de acesso com privilégios suficientes para criar repositórios via API no GitLab ou configurar jobs no Jenkins.
+### Proposta de solução
 
-Mitigação: Logo no primeiro bloco do dia, verifique se você possui um Personal Access Token (PAT) do GitLab com escopo de api e credenciais adequadas no Jenkins. Se não tiver, solicite imediatamente à equipe responsável (SUSIS/Segurança) para não travar a tarde.
+Avaliar a possibilidade de realizar a rotação de senha sob demanda, por meio de uma API disponibilizada pela solução corporativa de gerenciamento de credenciais.
 
+A proposta consiste em coordenar a rotação de senha com o ciclo de execução da esteira de implantação, realizando a rotação após o encerramento da utilização da credencial pelo processo.
 
-Limitações do SqlPackage/SSDT via CLI: A extração de bancos legados pode gerar erros de dependências circulares ou objetos não suportados que quebram o build inicial.
+Fluxo proposto:
 
-Mitigação: Para o piloto, escolha um banco de dados de desenvolvimento pequeno e bem estruturado. Não tente validar a automação com o banco mais complexo do Banpará logo de cara.
+1. Obter a credencial de implantação no cofre de senhas.
+2. Executar a implantação do artefato DACPAC utilizando SqlPackage.
+3. Registrar e validar o resultado da implantação.
+4. Encerrar a utilização da credencial.
+5. Acionar a rotação de senha por meio de API.
+6. Validar e registrar o resultado da rotação.
+
+A proposta depende de análise e aprovação da equipe de segurança.
+
+### Dependência e impedimento atual
+
+Aguardando posicionamento da equipe de segurança quanto à viabilidade da rotação de senha via API e à possibilidade de coordenar a rotação com o período de execução das implantações.
+
+### Riscos identificados
+
+| Risco | Impacto | Tratamento proposto |
+|---|---|---|
+| Rotação de senha durante a implantação | Interrupção do processo | Coordenar o ciclo de rotação com a execução da implantação. |
+| Falha na rotação após a implantação | Descumprimento do requisito de segurança | Definir mecanismo de tratamento de falhas e alertas. |
+| Implantações simultâneas utilizando a mesma credencial | Interrupção de outras implantações | Avaliar isolamento de credenciais ou controle de concorrência. |
+| Indisponibilidade do cofre ou da API de rotação | Impossibilidade de obter ou rotacionar credenciais | Definir tratamento de indisponibilidade e contingência. |
+| Exposição de credenciais nos logs | Comprometimento da segurança | Aplicar mascaramento e controles de acesso. |
+
+### Próximas atividades
+
+- [ ] Obter posicionamento da equipe de segurança.
+- [ ] Validar a disponibilidade de API para rotação de senhas.
+- [ ] Definir o modelo de autenticação e autorização para acionamento da API.
+- [ ] Definir como impedir a rotação durante implantações ativas.
+- [ ] Definir estratégia de controle de concorrência.
+- [ ] Implementar a obtenção segura das credenciais na esteira.
+- [ ] Implementar o acionamento da rotação após a implantação.
+- [ ] Definir o comportamento em caso de falha, cancelamento ou interrupção da implantação.
+- [ ] Definir o tratamento de falhas na rotação.
+- [ ] Realizar testes integrados.
+- [ ] Documentar os resultados e validar a solução com a equipe de segurança.
+
+### Critérios de conclusão da atividade
+
+- Credenciais obtidas de forma segura a partir do cofre de senhas.
+- Implantação do DACPAC executada sem interrupções causadas pela rotação.
+- Rotação de credenciais realizada conforme política aprovada pela equipe de segurança.
+- Tratamento de falhas e implantações concorrentes validado.
+- Evidências de execução e rotação disponíveis para auditoria.
+- Aprovação da solução pela equipe de segurança.
+
+### Registro de decisões
+
+| Decisão | Situação |
+|---|---|
+| Utilização de SSDT para versionamento dos objetos | Adotada |
+| Utilização de SqlPackage para implantação dos artefatos DACPAC | Adotada |
+| Arquivamento do projeto Octopus | Realizado |
+| Aproveitamento da funcionalidade de auditoria do Octopus | Em avaliação |
+| Rotação de senhas via API após a implantação | Proposta, aguardando análise |
+
+# Resumo executivo
+
+- Data de referência: 26/11/2026.
+- Status: Em execução.
+- Fase atual: Fase 3 - Implementação técnica.
+- Solução tecnológica adotada: SQL Server Data Tools (SSDT).
+- Ferramenta de implantação: SqlPackage.
+- Formato do artefato: DACPAC.
+- Repositório de código: GitLab.
+- Orquestração de esteiras: Jenkins.
+- Atividade atual: Integração da esteira de implantação com o cofre de senhas.
+- Dependência atual: Posicionamento da equipe de segurança sobre a estratégia de rotação de credenciais.
+- Apontamento de auditoria: GEMUD-PO-T005_02.
+- Ação do PDTI: CL01.01-SUGOT25.
